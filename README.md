@@ -37,7 +37,7 @@ export default antfu({
 
 ## 规则
 
-规则统一使用 `noisefan/` 前缀，除 `no-ref` 外均支持自动修复。
+规则统一使用 `noisefan/` 前缀，除 `no-ref` 和 `no-in-typeof` 外均支持自动修复。
 
 | 规则 | 行为 |
 | --- | --- |
@@ -45,6 +45,7 @@ export default antfu({
 | `no-relative-src-import` | 将 TS、Vue 中指向 `src` 内现有文件的 `../` 静态导入改为 `@/` 路径 |
 | `object-expression-newline` | 对超过 3 个属性且超过 140 个字符的对象，在首个属性前换行 |
 | `no-ref` | 限制直接调用 `ref()` 和 `readonly()`，提示使用浅层或深层替代函数 |
+| `no-in-typeof` | 禁止对同一属性同时使用 `in` 存在性判断和 `typeof` 类型判断 |
 | `html-tag-newline` | 在相邻的闭合标签和开始标签之间换行 |
 | `html-attribute-newline` | Vue、HTML 中属性超过 2 个时，将属性、结束括号及单独的插值内容分行 |
 | `px-to-rem` | Vue、CSS、SCSS 中以 16px 为基准转换绝对值大于等于 10px 的尺寸 |

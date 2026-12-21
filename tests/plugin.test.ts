@@ -10,9 +10,22 @@ const eslint = new ESLint({
 })
 
 describe('noisefan plugin', () => {
-  it('exposes seven rules under one plugin', () => {
+  it('exposes eight rules under one plugin', () => {
     expect(noisefan.meta?.name).toBe('@noisefan/eslint-plugin')
-    expect(Object.keys(noisefan.rules)).toHaveLength(7)
+    expect(Object.keys(noisefan.rules)).toHaveLength(8)
+  })
+
+  it('reports redundant property existence and typeof checks', async () => {
+    const [result] = await eslint.lintText(
+      'if (\'status\' in response && typeof response.status === \'number\') {}',
+      { filePath: 'example.js' },
+    )
+    expect(result?.messages.map(message => ({ ruleId: message.ruleId, message: message.message }))).toEqual([
+      {
+        ruleId: 'noisefan/no-in-typeof',
+        message: 'Do not combine an \'in\' check with a typeof check for the same property.',
+      },
+    ])
   })
 
   it('reports restricted calls using the noisefan namespace', async () => {

@@ -1,4 +1,14 @@
 {
+  "no-in-typeof/invalid.ts": [
+    {
+      "ruleId": "noisefan/no-in-typeof",
+      "message": "Do not combine an 'in' check with a typeof check for the same property."
+    },
+    {
+      "ruleId": "noisefan/no-in-typeof",
+      "message": "Do not combine an 'in' check with a typeof check for the same property."
+    }
+  ],
   "no-ref/invalid.js": [
     {
       "ruleId": "noisefan/no-ref",

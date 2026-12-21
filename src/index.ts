@@ -4,6 +4,7 @@ import * as vueParser from 'vue-eslint-parser'
 import { name, version } from '../package.json'
 import { htmlAttrNewline } from './rules/html-attr-newline'
 import { htmlTagNewline } from './rules/html-tag-newline'
+import { noInTypeof } from './rules/no-in-typeof'
 import { noRef } from './rules/no-ref'
 import { noRelativeSrcImport } from './rules/no-relative-src-import'
 import { noTsImportExtension } from './rules/no-ts-import-extension'
@@ -18,6 +19,7 @@ const noisefan: NoisefanPlugin = {
     'object-expression-newline': objectExpressionNewline,
     'px-to-rem': pxToRem,
     'no-ref': noRef,
+    'no-in-typeof': noInTypeof,
     'no-relative-src-import': noRelativeSrcImport,
     'html-tag-newline': htmlTagNewline,
     'html-attribute-newline': htmlAttrNewline,
@@ -35,6 +37,7 @@ const all: Linter.Config[] = [
     files: ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,vue}'],
     rules: {
       'noisefan/no-ref': 'error',
+      'noisefan/no-in-typeof': 'error',
       'noisefan/object-expression-newline': 'error',
       'noisefan/html-tag-newline': 'error',
     },
