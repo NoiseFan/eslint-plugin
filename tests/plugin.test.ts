@@ -16,7 +16,15 @@ describe('noisefan plugin', () => {
   })
 
   it('reports redundant property existence and typeof checks', async () => {
-    const [result] = await eslint.lintText(
+    const standalone = new ESLint({
+      fix: true,
+      overrideConfigFile: true,
+      overrideConfig: [
+        ...noisefan.configs.all,
+        { rules: { 'noisefan/no-in-typeof': 'error' } },
+      ],
+    })
+    const [result] = await standalone.lintText(
       'if (\'status\' in response && typeof response.status === \'number\') {}',
       { filePath: 'example.js' },
     )
@@ -26,6 +34,14 @@ describe('noisefan plugin', () => {
         message: 'Do not combine an \'in\' check with a typeof check for the same property.',
       },
     ])
+  })
+
+  it('does not enable no-in-typeof in the all preset', async () => {
+    const [result] = await eslint.lintText(
+      'if (\'status\' in response && typeof response.status === \'number\') {}',
+      { filePath: 'example.js' },
+    )
+    expect(result?.messages).toEqual([])
   })
 
   it('reports restricted calls using the noisefan namespace', async () => {

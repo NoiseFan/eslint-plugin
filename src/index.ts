@@ -37,7 +37,6 @@ const all: Linter.Config[] = [
     files: ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,vue}'],
     rules: {
       'noisefan/no-ref': 'error',
-      'noisefan/no-in-typeof': 'error',
       'noisefan/object-expression-newline': 'error',
       'noisefan/html-tag-newline': 'error',
     },

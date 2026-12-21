@@ -31,7 +31,7 @@ export default antfu({
 }, ...noisefan.configs.all)
 ```
 
-`configs.all` 启用全部个人规则，并为 Vue、HTML 和样式文件设置对应的解析器。TypeScript / TSX 的解析器由 antfu 配置提供；Vue 中的 TypeScript 也沿用 antfu 的解析器选项。
+`configs.all` 启用默认个人规则，并为 Vue、HTML 和样式文件设置对应的解析器。`no-in-typeof` 需要按需单独启用。TypeScript / TSX 的解析器由 antfu 配置提供；Vue 中的 TypeScript 也沿用 antfu 的解析器选项。
 
 在配置末尾添加 `rules` 即可覆盖默认规则，例如 `rules: { 'noisefan/no-ref': 'off' }`。
 

@@ -1,6 +1,6 @@
 import type { Rule as ESLintRule } from 'eslint'
 
-interface NodeLike {
+export interface NodeLike {
   type: string
   range?: [number, number]
   start?: number
@@ -8,26 +8,30 @@ interface NodeLike {
   [key: string]: unknown
 }
 
-interface PropertyReference {
+export interface PropertyReference {
   objectText: string
   propertyName: string
 }
 
-function isNodeLike(value: unknown): value is NodeLike {
+export interface SourceText {
+  text: string
+}
+
+export function isNodeLike(value: unknown): value is NodeLike {
   return typeof value === 'object'
     && value !== null
     && 'type' in value
     && typeof value.type === 'string'
 }
 
-function getStringLiteral(node: NodeLike): string | undefined {
+export function getStringLiteral(node: NodeLike): string | undefined {
   if ((node.type !== 'Literal' && node.type !== 'StringLiteral') || typeof node.value !== 'string')
     return undefined
 
   return node.value
 }
 
-function getNodeRange(node: NodeLike): [number, number] | undefined {
+export function getNodeRange(node: NodeLike): [number, number] | undefined {
   if (node.range !== undefined)
     return node.range
   if (typeof node.start !== 'number' || typeof node.end !== 'number')
@@ -36,7 +40,7 @@ function getNodeRange(node: NodeLike): [number, number] | undefined {
   return [node.start, node.end]
 }
 
-function getNodeText(node: NodeLike, sourceCode: ESLintRule.RuleContext['sourceCode']): string | undefined {
+export function getNodeText(node: NodeLike, sourceCode: SourceText): string | undefined {
   const range = getNodeRange(node)
   if (range === undefined)
     return undefined
@@ -44,7 +48,7 @@ function getNodeText(node: NodeLike, sourceCode: ESLintRule.RuleContext['sourceC
   return sourceCode.text.slice(...range)
 }
 
-function getPropertyReference(node: NodeLike, sourceCode: ESLintRule.RuleContext['sourceCode']): PropertyReference | undefined {
+export function getPropertyReference(node: NodeLike, sourceCode: SourceText): PropertyReference | undefined {
   if (node.type !== 'MemberExpression' || !isNodeLike(node.object) || !isNodeLike(node.property))
     return undefined
 
@@ -66,7 +70,7 @@ function getPropertyReference(node: NodeLike, sourceCode: ESLintRule.RuleContext
   }
 }
 
-function getInPropertyReference(node: NodeLike, sourceCode: ESLintRule.RuleContext['sourceCode']): PropertyReference | undefined {
+export function getInPropertyReference(node: NodeLike, sourceCode: SourceText): PropertyReference | undefined {
   if (node.type !== 'BinaryExpression' || node.operator !== 'in')
     return undefined
   if (!isNodeLike(node.left) || !isNodeLike(node.right))
@@ -85,7 +89,7 @@ function getInPropertyReference(node: NodeLike, sourceCode: ESLintRule.RuleConte
   }
 }
 
-function getTypeofPropertyReference(node: NodeLike, sourceCode: ESLintRule.RuleContext['sourceCode']): PropertyReference | undefined {
+export function getTypeofPropertyReference(node: NodeLike, sourceCode: SourceText): PropertyReference | undefined {
   if (node.type !== 'BinaryExpression' || !['===', '!=='].includes(String(node.operator)))
     return undefined
   if (!isNodeLike(node.left) || !isNodeLike(node.right))
@@ -98,7 +102,7 @@ function getTypeofPropertyReference(node: NodeLike, sourceCode: ESLintRule.RuleC
   return getPropertyReference(node.left.argument, sourceCode)
 }
 
-function isSameProperty(left: PropertyReference, right: PropertyReference): boolean {
+export function isSameProperty(left: PropertyReference, right: PropertyReference): boolean {
   return left.objectText === right.objectText && left.propertyName === right.propertyName
 }
 
@@ -118,11 +122,8 @@ export const noInTypeof: ESLintRule.RuleModule = {
         if (node.operator !== '&&')
           return
 
-        if (!isNodeLike(node.left) || !isNodeLike(node.right))
-          return
-
-        const inProperty = getInPropertyReference(node.left, sourceCode)
-        const typeofProperty = getTypeofPropertyReference(node.right, sourceCode)
+        const inProperty = getInPropertyReference(node.left as NodeLike, sourceCode)
+        const typeofProperty = getTypeofPropertyReference(node.right as NodeLike, sourceCode)
         if (inProperty === undefined || typeofProperty === undefined || !isSameProperty(inProperty, typeofProperty))
           return
 

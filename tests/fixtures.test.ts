@@ -28,7 +28,7 @@ describe('fixtures', () => {
       .toEqual(Object.keys(noisefan.rules).sort())
   })
 
-  it('runs the all preset against real files and preserves stable fixes', async () => {
+  it('runs the all preset and opt-in rule fixtures against real files', async () => {
     const target = await fs.mkdtemp(join(packageRoot, 'tests/_fixtures-'))
     try {
       await fs.cp(input, target, { recursive: true })
@@ -36,7 +36,10 @@ describe('fixtures', () => {
         cwd: target,
         fix: true,
         overrideConfigFile: true,
-        overrideConfig: noisefan.configs.all,
+        overrideConfig: [
+          ...noisefan.configs.all,
+          { rules: { 'noisefan/no-in-typeof': 'error' } },
+        ],
       })
       const results = await eslint.lintFiles(['**/*.{js,ts,vue,html,css,scss}'])
       expect(results.map(result => relative(target, result.filePath)).sort()).toEqual(await listFiles(input))
