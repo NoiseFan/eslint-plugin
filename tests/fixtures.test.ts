@@ -2,6 +2,7 @@ import type { ExpectedDiagnostic } from './types'
 import fs from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import * as tsParser from '@typescript-eslint/parser'
 import { ESLint } from 'eslint'
 import { describe, expect, it } from 'vitest'
 import noisefan from '../src'
@@ -36,6 +37,7 @@ describe('fixtures', () => {
         cwd: target,
         fix: true,
         overrideConfigFile: true,
+        baseConfig: { files: ['**/*.ts'], languageOptions: { parser: tsParser } },
         overrideConfig: noisefan.configs.all,
       })
       const results = await eslint.lintFiles(['**/*.{js,ts,vue,html,css,scss}'])
