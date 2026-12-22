@@ -4,6 +4,7 @@ import * as vueParser from 'vue-eslint-parser'
 import { name, version } from '../package.json'
 import { htmlAttrNewline } from './rules/html-attr-newline'
 import { htmlTagNewline } from './rules/html-tag-newline'
+import { noFunctionCommentPeriod } from './rules/no-function-comment-period'
 import { noRef } from './rules/no-ref'
 import { noRelativeSrcImport } from './rules/no-relative-src-import'
 import { noTsImportExtension } from './rules/no-ts-import-extension'
@@ -14,6 +15,7 @@ import { textParser } from './text-parser'
 const noisefan: NoisefanPlugin = {
   meta: { name, version, namespace: 'noisefan' },
   rules: {
+    'no-function-comment-period': noFunctionCommentPeriod,
     'no-ts-import-extension': noTsImportExtension,
     'object-expression-newline': objectExpressionNewline,
     'px-to-rem': pxToRem,
@@ -34,6 +36,7 @@ const all: Linter.Config[] = [
     name: 'noisefan/javascript',
     files: ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,vue}'],
     rules: {
+      'noisefan/no-function-comment-period': 'error',
       'noisefan/no-ref': 'error',
       'noisefan/object-expression-newline': 'error',
       'noisefan/html-tag-newline': 'error',

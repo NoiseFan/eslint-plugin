@@ -21,7 +21,7 @@ function findSrcRoot(filename: string): string {
 }
 
 /**
- * Resolve extensionless imports against supported file extensions and directory index files.
+ * Resolve extensionless imports against supported file extensions and directory index files
  */
 function getImportCandidates(target: string): Array<string> {
   const extension = ['.ts', '.tsx', '.js', '.jsx', '.vue', '.json']

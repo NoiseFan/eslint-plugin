@@ -10,9 +10,9 @@ const eslint = new ESLint({
 })
 
 describe('noisefan plugin', () => {
-  it('exposes seven rules under one plugin', () => {
+  it('exposes eight rules under one plugin', () => {
     expect(noisefan.meta?.name).toBe('@noisefan/eslint-plugin')
-    expect(Object.keys(noisefan.rules)).toHaveLength(7)
+    expect(Object.keys(noisefan.rules)).toHaveLength(8)
   })
 
   it('reports restricted calls using the noisefan namespace', async () => {
@@ -63,5 +63,19 @@ describe('noisefan plugin', () => {
       expect(result?.fatalErrorCount).toBe(0)
       expect(result?.messages.some(message => message.ruleId === 'noisefan/no-ref')).toBe(true)
     }
+
+    const [result] = await combined.lintText([
+      '/**',
+      ' * 为已模拟的 fetch 按顺序设置后续 Worker 状态回调的结果。',
+      ' * @param responses HTTP 状态码或需要抛出的请求异常，依次对应下一次及后续请求。',
+      ' */',
+      'export function mockWorkerStatusResponses(...responses: (number | Error)[]) {',
+      '  return responses',
+      '}',
+      '',
+    ].join('\n'), { filePath: 'example.ts' })
+    expect(result.fatalErrorCount).toBe(0)
+    expect(result.messages.filter(message => message.ruleId === 'noisefan/no-function-comment-period'))
+      .toMatchObject([{ line: 2 }, { line: 3 }])
   })
 })

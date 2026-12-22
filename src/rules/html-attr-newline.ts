@@ -115,7 +115,7 @@ export const htmlAttrNewline: ESLintRule.RuleModule = {
     const services = sourceCode.parserServices as DocumentParserServices
 
     return services.defineDocumentVisitor({
-      /** Format attributes and standalone Vue interpolations without rewriting expressions. */
+      /** Format attributes and standalone Vue interpolations without rewriting expressions */
       VStartTag(node) {
         if (node.attributes.length <= maxAttributes)
           return
