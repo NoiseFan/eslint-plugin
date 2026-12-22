@@ -9,6 +9,40 @@
       "message": "Do not combine an 'in' check with a typeof check for the same property."
     }
   ],
+  "no-in-typeof/leading-guard.ts": [
+    {
+      "ruleId": "noisefan/no-in-typeof",
+      "message": "Do not combine an 'in' check with a typeof check for the same property."
+    }
+  ],
+  "no-in-typeof/numeric-key.ts": [
+    {
+      "ruleId": "noisefan/no-in-typeof",
+      "message": "Do not combine an 'in' check with a typeof check for the same property."
+    }
+  ],
+  "no-in-typeof/reversed-comparison.ts": [
+    {
+      "ruleId": "noisefan/no-in-typeof",
+      "message": "Do not combine an 'in' check with a typeof check for the same property."
+    }
+  ],
+  "no-in-typeof/static-member-path.ts": [
+    {
+      "ruleId": "noisefan/no-in-typeof",
+      "message": "Do not combine an 'in' check with a typeof check for the same property."
+    }
+  ],
+  "no-in-typeof/typescript-assertions.ts": [
+    {
+      "ruleId": "noisefan/no-in-typeof",
+      "message": "Do not combine an 'in' check with a typeof check for the same property."
+    },
+    {
+      "ruleId": "noisefan/no-in-typeof",
+      "message": "Do not combine an 'in' check with a typeof check for the same property."
+    }
+  ],
   "no-ref/invalid.js": [
     {
       "ruleId": "noisefan/no-ref",

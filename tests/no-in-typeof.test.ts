@@ -1,115 +1,140 @@
-// The helper unit tests intentionally import the internal rule module directly.
-/* eslint-disable noisefan/no-relative-src-import */
-import type { NodeLike, PropertyReference, SourceText } from '../src/rules/no-in-typeof'
+import * as tsParser from '@typescript-eslint/parser'
+import { Linter } from 'eslint'
 import { describe, expect, it } from 'vitest'
 import {
+  getAndOperand,
   getInPropertyReference,
-  getNodeRange,
-  getNodeText,
-  getPropertyReference,
+  getStaticKey,
+  getStaticPath,
   getStringLiteral,
   getTypeofPropertyReference,
-  isNodeLike,
   isSameProperty,
-} from '../src/rules/no-in-typeof'
-/* eslint-enable noisefan/no-relative-src-import */
+  noInTypeof,
+  unwrapTypeSyntax,
+} from '@/rules/no-in-typeof'
 
-const source: SourceText = { text: 'response.status' }
-
-function nodeRange(start: number, end: number): [number, number] {
-  return [start, end]
-}
-
-function identifier(name: string, start: number, end: number): NodeLike {
-  return { type: 'Identifier', name, range: nodeRange(start, end) }
-}
-
-function memberExpression(computed = false): NodeLike {
-  return {
-    type: 'MemberExpression',
-    object: identifier('response', 0, 8),
-    property: computed
-      ? { type: 'Literal', value: 'status', range: nodeRange(9, 17) }
-      : identifier('status', 9, 15),
-    computed,
-    range: nodeRange(0, computed ? 17 : 15),
-  }
+function parseExpression(code: string) {
+  const linter = new Linter()
+  expect(linter.verify(code, { languageOptions: { parser: tsParser } })).toEqual([])
+  const statement = linter.getSourceCode().ast.body[0]
+  if (statement.type !== 'ExpressionStatement')
+    throw new Error(`Expected an expression: ${code}`)
+  return statement.expression
 }
 
 describe('no-in-typeof AST helpers', () => {
-  it('recognizes AST-like objects and rejects other values', () => {
-    expect(isNodeLike({ type: 'Identifier' })).toBe(true)
-    expect(isNodeLike({ type: 1 })).toBe(false)
-    expect(isNodeLike(null)).toBe(false)
-    expect(isNodeLike('Identifier')).toBe(false)
+  it.each(['user', 'user!', '(<User>user)!', '(user as User)!', 'user satisfies User'])('unwraps %s', (code) => {
+    expect(unwrapTypeSyntax(parseExpression(code))).toMatchObject({ type: 'Identifier', name: 'user' })
   })
 
-  it('reads string literals from both ESTree and Babel AST shapes', () => {
-    expect(getStringLiteral({ type: 'Literal', value: 'status' })).toBe('status')
+  it.each([
+    ['0', '0'],
+    ['"00"', '00'],
+    ['"name" as const', 'name'],
+    ['key!', undefined],
+  ] as const)('reads the static property key of %s', (code, expected) => {
+    expect(getStaticKey(parseExpression(code))).toBe(expected)
+  })
+
+  it('reads string literals only', () => {
+    expect(getStringLiteral(parseExpression('\'status\''))).toBe('status')
     expect(getStringLiteral({ type: 'StringLiteral', value: 'status' })).toBe('status')
-    expect(getStringLiteral({ type: 'Identifier', name: 'status' })).toBeUndefined()
-    expect(getStringLiteral({ type: 'Literal', value: 1 })).toBeUndefined()
+    expect(getStringLiteral(parseExpression('status'))).toBeUndefined()
+    expect(getStringLiteral(parseExpression('1'))).toBeUndefined()
   })
 
-  it('reads ranges from ESTree and start/end AST shapes', () => {
-    expect(getNodeRange({ type: 'Identifier', range: nodeRange(1, 3) })).toEqual([1, 3])
-    expect(getNodeRange({ type: 'Identifier', start: 1, end: 3 })).toEqual([1, 3])
-    expect(getNodeRange({ type: 'Identifier' })).toBeUndefined()
+  it.each([
+    ['response.status', ['response', 'status']],
+    ['this.data["user"].name', ['this', 'data', 'user', 'name']],
+    ['rows[0].status', ['rows', '0', 'status']],
+    ['(data!.user as User)!.name', ['data', 'user', 'name']],
+    ['(<User>data.user).name', ['data', 'user', 'name']],
+    ['(getData() as Data).user', undefined],
+    ['data[key!]', undefined],
+    ['data["a.b"]', ['data', 'a.b']],
+    ['data[key]', undefined],
+    ['getData().user', undefined],
+  ] as const)('extracts the static path of %s', (code, expected) => {
+    expect(getStaticPath(parseExpression(code))).toEqual(expected)
   })
 
-  it('gets source text only when a node has a usable range', () => {
-    expect(getNodeText({ type: 'Identifier', range: nodeRange(1, 3) }, { text: 'abcd' })).toBe('bc')
-    expect(getNodeText({ type: 'Identifier' }, { text: 'abcd' })).toBeUndefined()
+  it.each([
+    ['"name" in data.user', ['data', 'user', 'name']],
+    ['0 in rows', ['rows', '0']],
+    ['"0" in rows', ['rows', '0']],
+    ['key in data', undefined],
+    ['"name" in getData()', undefined],
+    ['data === other', undefined],
+  ] as const)('extracts the in reference of %s', (code, expected) => {
+    expect(getInPropertyReference(parseExpression(code))).toEqual(expected)
   })
 
-  it('extracts dot and static computed member references', () => {
-    expect(getPropertyReference(memberExpression(), source)).toEqual({
-      objectText: 'response',
-      propertyName: 'status',
+  it.each([
+    ['typeof data.name === "string"', ['data', 'name']],
+    ['typeof data.name! === "string"', ['data', 'name']],
+    ['(typeof data.name as string) === ("string" as const)', ['data', 'name']],
+    ['typeof data.name === 0', undefined],
+    ['"undefined" !== typeof data["name"]', ['data', 'name']],
+    ['typeof data.name == "string"', undefined],
+    ['typeof data.name === expected', undefined],
+    ['typeof data === "object"', undefined],
+    ['!data.name === "string"', undefined],
+    ['data.name === "string"', undefined],
+    ['ready', undefined],
+  ] as const)('extracts the typeof reference of %s', (code, expected) => {
+    expect(getTypeofPropertyReference(parseExpression(code))).toEqual(expected)
+  })
+
+  it('compares whole paths segment by segment', () => {
+    expect(isSameProperty(['data', 'name'], ['data', 'name'])).toBe(true)
+    expect(isSameProperty(['data', 'name'], ['data', 'user', 'name'])).toBe(false)
+    expect(isSameProperty(['data', 'name'], ['other', 'name'])).toBe(false)
+  })
+
+  it('finds the first and last operands without crossing ||', () => {
+    const expression = parseExpression('a && b && (c || d)')
+    expect(getAndOperand(expression, 'left')).toMatchObject({ type: 'Identifier', name: 'a' })
+    expect(getAndOperand(expression, 'right')).toMatchObject({ type: 'LogicalExpression', operator: '||' })
+  })
+})
+
+describe('no-in-typeof reports', () => {
+  function lint(code: string) {
+    return new Linter().verify(code, {
+      plugins: { noisefan: { rules: { 'no-in-typeof': noInTypeof } } },
+      rules: { 'noisefan/no-in-typeof': 'error' },
     })
-    expect(getPropertyReference(memberExpression(true), source)).toEqual({
-      objectText: 'response',
-      propertyName: 'status',
-    })
-    expect(getPropertyReference({ type: 'Identifier' }, source)).toBeUndefined()
-    expect(getPropertyReference({ type: 'MemberExpression', object: identifier('response', 18, 26), property: { type: 'Literal', value: 1 }, computed: true }, source)).toBeUndefined()
-    expect(getPropertyReference({ type: 'MemberExpression', object: identifier('response', 18, 26), property: { type: 'Literal', value: 'status' }, computed: false }, source)).toBeUndefined()
-    expect(getPropertyReference({ type: 'MemberExpression', object: { type: 'Identifier' }, property: identifier('status', 27, 33), computed: false }, source)).toBeUndefined()
+  }
+
+  it.each([
+    '"x" in getObj() && typeof getObj().x === "number"',
+    '"x" in data[key] && typeof data[key].x === "number"',
+    '"x" in data["a.b"] && typeof data.a.b.x === "number"',
+    '"x" in obj && update(obj) && typeof obj.x === "number"',
+    '("x" in obj || ready) && typeof obj.x === "number"',
+    '"x" in obj && typeof obj.y === "number"',
+    '0 in rows && typeof rows[1] === "number"',
+    '"00" in rows && typeof rows[0] === "number"',
+    'typeof obj.x === "number" && "x" in obj',
+  ])('ignores %s', (code) => {
+    expect(lint(code)).toEqual([])
   })
 
-  it('extracts the property checked by the in operator', () => {
-    expect(getInPropertyReference({
-      type: 'BinaryExpression',
-      operator: 'in',
-      left: { type: 'Literal', value: 'status', range: nodeRange(0, 8) },
-      right: identifier('response', 12, 20),
-    }, { text: '\'status\' in response' })).toEqual({ objectText: 'response', propertyName: 'status' })
-    expect(getInPropertyReference({ type: 'BinaryExpression', operator: '===', left: { type: 'Literal', value: 'status' }, right: identifier('response', 12, 20) }, source)).toBeUndefined()
-    expect(getInPropertyReference({ type: 'BinaryExpression', operator: 'in', left: { type: 'Identifier', name: 'status' }, right: identifier('response', 12, 20) }, source)).toBeUndefined()
-    expect(getInPropertyReference({ type: 'BinaryExpression', operator: 'in', left: { type: 'Literal', value: 'status' }, right: { type: 'Identifier' } }, source)).toBeUndefined()
-    expect(getInPropertyReference({ type: 'BinaryExpression', operator: 'in', left: null, right: identifier('response', 12, 20) }, source)).toBeUndefined()
+  it('reports each adjacent pair once and highlights only the matching conditions', () => {
+    const first = '"x" in obj && typeof obj.x === "number"'
+    const second = '"y" in obj && "undefined" !== typeof obj.y'
+    const code = `ready && ${first} && (${second} && done)`
+    const messages = lint(code)
+    expect(messages.map(({ column, endColumn }) => code.slice(column - 1, endColumn! - 1)))
+      .toEqual([first, second])
   })
 
-  it('extracts the member checked by typeof comparisons', () => {
-    const comparison = {
-      type: 'BinaryExpression',
-      operator: '===',
-      left: { type: 'UnaryExpression', operator: 'typeof', argument: memberExpression() },
-      right: { type: 'Literal', value: 'number' },
-    }
-    expect(getTypeofPropertyReference(comparison, source)).toEqual({ objectText: 'response', propertyName: 'status' })
-    expect(getTypeofPropertyReference({ ...comparison, operator: '!==' }, source)).toEqual({ objectText: 'response', propertyName: 'status' })
-    expect(getTypeofPropertyReference({ ...comparison, operator: '==' }, source)).toBeUndefined()
-    expect(getTypeofPropertyReference({ ...comparison, left: { type: 'Identifier', name: 'value' } }, source)).toBeUndefined()
-    expect(getTypeofPropertyReference({ ...comparison, left: { type: 'UnaryExpression', operator: 'typeof', argument: { type: 'Identifier' } } }, source)).toBeUndefined()
-    expect(getTypeofPropertyReference({ ...comparison, right: { type: 'Literal', value: 1 } }, source)).toBeUndefined()
-    expect(getTypeofPropertyReference({ ...comparison, left: null }, source)).toBeUndefined()
+  it('keeps matching properties on a fixed array element', () => {
+    expect(lint('"status" in rows[0] && typeof rows[0].status === "number"'))
+      .toMatchObject([{ ruleId: 'noisefan/no-in-typeof' }])
   })
 
-  it('compares object and property references', () => {
-    const status: PropertyReference = { objectText: 'response', propertyName: 'status' }
-    expect(isSameProperty(status, { ...status })).toBe(true)
-    expect(isSameProperty(status, { objectText: 'fallback', propertyName: 'status' })).toBe(false)
-    expect(isSameProperty(status, { objectText: 'response', propertyName: 'name' })).toBe(false)
+  it.each(['0 in rows && typeof rows["0"] === "number"', '"0" in rows && typeof rows[0] === "number"'])('normalizes numeric keys in %s', (code) => {
+    expect(lint(code)).toMatchObject([{ ruleId: 'noisefan/no-in-typeof' }])
   })
 })

@@ -15,33 +15,10 @@ describe('noisefan plugin', () => {
     expect(noisefan.meta?.namespace).toBe('noisefan')
   })
 
-  it('reports redundant property existence and typeof checks', async () => {
-    const standalone = new ESLint({
-      fix: true,
-      overrideConfigFile: true,
-      overrideConfig: [
-        ...noisefan.configs.all,
-        { rules: { 'noisefan/no-in-typeof': 'error' } },
-      ],
-    })
-    const [result] = await standalone.lintText(
-      'if (\'status\' in response && typeof response.status === \'number\') {}',
-      { filePath: 'example.js' },
-    )
-    expect(result?.messages.map(message => ({ ruleId: message.ruleId, message: message.message }))).toEqual([
-      {
-        ruleId: 'noisefan/no-in-typeof',
-        message: 'Do not combine an \'in\' check with a typeof check for the same property.',
-      },
-    ])
-  })
-
-  it('does not enable no-in-typeof in the all preset', async () => {
-    const [result] = await eslint.lintText(
-      'if (\'status\' in response && typeof response.status === \'number\') {}',
-      { filePath: 'example.js' },
-    )
-    expect(result?.messages).toEqual([])
+  it('reports no-in-typeof in the all preset without fixing the code', async () => {
+    const [result] = await eslint.lintText(`if ('status' in response && typeof response.status === 'number') {}`, { filePath: 'example.js' })
+    expect(result.messages).toMatchObject([{ ruleId: 'noisefan/no-in-typeof', severity: 2 }])
+    expect(result.output).toBeUndefined()
   })
 
   it('reports restricted calls using the noisefan namespace', async () => {
@@ -92,6 +69,12 @@ describe('noisefan plugin', () => {
       expect(result?.fatalErrorCount).toBe(0)
       expect(result?.messages.some(message => message.ruleId === 'noisefan/no-ref')).toBe(true)
     }
+
+    const [guard] = await combined.lintText(`export function hasStatus(response: object | null) {
+  return response && 'status' in response && typeof response.status === 'number'
+}
+`, { filePath: 'example.ts' })
+    expect(guard.messages.map(message => message.ruleId)).toEqual(['noisefan/no-in-typeof'])
 
     const [result] = await combined.lintText([
       '/**',

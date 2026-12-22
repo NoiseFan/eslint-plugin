@@ -31,7 +31,7 @@ export default antfu({
 }, ...noisefan.configs.all)
 ```
 
-`configs.all` 启用默认个人规则，并为 Vue、HTML 和样式文件设置对应的解析器。`no-in-typeof` 需要按需单独启用。TypeScript / TSX 的解析器由 antfu 配置提供；Vue 中的 TypeScript 也沿用 antfu 的解析器选项。
+`configs.all` 启用全部个人规则，并为 Vue、HTML 和样式文件设置对应的解析器。TypeScript / TSX 的解析器由 antfu 配置提供；Vue 中的 TypeScript 也沿用 antfu 的解析器选项。
 
 在配置末尾添加 `rules` 即可覆盖默认规则，例如 `rules: { 'noisefan/no-ref': 'off' }`。
 
@@ -46,7 +46,7 @@ export default antfu({
 | `no-relative-src-import` | 将 TS、Vue 中指向 `src` 内现有文件的 `../` 静态导入改为 `@/` 路径 |
 | `object-expression-newline` | 对超过 3 个属性且超过 140 个字符的对象，在首个属性前换行 |
 | `no-ref` | 限制直接调用 `ref()` 和 `readonly()`，提示使用浅层或深层替代函数 |
-| `no-in-typeof` | 禁止对同一属性同时使用 `in` 存在性判断和 `typeof` 类型判断 |
+| `no-in-typeof` | 禁止在 `&&` 的相邻条件中先用 `in` 检查属性，再用 `typeof` 对同一属性做 `===` 或 `!==` 比较。跳过函数调用和动态属性路径 |
 | `html-tag-newline` | 在相邻的闭合标签和开始标签之间换行 |
 | `html-attribute-newline` | Vue、HTML 中属性超过 2 个时，将属性、结束括号及单独的插值内容分行 |
 | `px-to-rem` | Vue、CSS、SCSS 中以 16px 为基准转换绝对值大于等于 10px 的尺寸 |

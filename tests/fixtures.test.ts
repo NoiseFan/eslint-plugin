@@ -2,6 +2,7 @@ import type { ExpectedDiagnostic } from './types'
 import fs from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import * as tsParser from '@typescript-eslint/parser'
 import { ESLint } from 'eslint'
 import { describe, expect, it } from 'vitest'
 import noisefan from '../src'
@@ -28,7 +29,7 @@ describe('fixtures', () => {
       .toEqual(Object.keys(noisefan.rules).sort())
   })
 
-  it('runs the all preset and opt-in rule fixtures against real files', async () => {
+  it('runs the all preset against real files and preserves stable fixes', async () => {
     const target = await fs.mkdtemp(join(packageRoot, 'tests/_fixtures-'))
     try {
       await fs.cp(input, target, { recursive: true })
@@ -36,10 +37,8 @@ describe('fixtures', () => {
         cwd: target,
         fix: true,
         overrideConfigFile: true,
-        overrideConfig: [
-          ...noisefan.configs.all,
-          { rules: { 'noisefan/no-in-typeof': 'error' } },
-        ],
+        baseConfig: { files: ['**/*.ts'], languageOptions: { parser: tsParser } },
+        overrideConfig: noisefan.configs.all,
       })
       const results = await eslint.lintFiles(['**/*.{js,ts,vue,html,css,scss}'])
       expect(results.map(result => relative(target, result.filePath)).sort()).toEqual(await listFiles(input))
