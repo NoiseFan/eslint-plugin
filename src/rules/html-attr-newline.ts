@@ -6,11 +6,11 @@ const newlinePattern = /[\r\n]/
 const indentPattern = /^[\t ]*/
 const objectSeparatorPattern = /^[\t \r\n,]*$/
 
-function getChildIndent(indent: string): string {
+export function getChildIndent(indent: string): string {
   return indent + (indent.includes('\t') ? '\t' : '  ')
 }
 
-function getStartTagGaps(text: string, node: AST.VStartTag, indent: string, newline: string): AttributeGap[] {
+export function getStartTagGaps(text: string, node: AST.VStartTag, indent: string, newline: string): AttributeGap[] {
   const attributeIndent = getChildIndent(indent)
   const gaps: AttributeGap[] = []
   let previousEnd = node.range[0] + 1 + node.parent.rawName.length
@@ -39,7 +39,7 @@ function getStartTagGaps(text: string, node: AST.VStartTag, indent: string, newl
   return gaps
 }
 
-function getObjectWhitespaceGaps(text: string, expression: AST.ESLintObjectExpression): AttributeGap[] {
+export function getObjectWhitespaceGaps(text: string, expression: AST.ESLintObjectExpression): AttributeGap[] {
   const ranges: Array<[number, number]> = []
   let previousEnd = expression.range[0] + 1
   for (const property of expression.properties) {
@@ -61,7 +61,7 @@ function getObjectWhitespaceGaps(text: string, expression: AST.ESLintObjectExpre
   return gaps
 }
 
-function getInterpolationGaps(text: string, node: AST.VStartTag, indent: string, newline: string): AttributeGap[] {
+export function getInterpolationGaps(text: string, node: AST.VStartTag, indent: string, newline: string): AttributeGap[] {
   let ancestor: AST.VElement | AST.VDocumentFragment = node.parent
   while (ancestor.type === 'VElement') {
     if (['pre', 'textarea', 'script', 'style'].includes(ancestor.name))
@@ -88,7 +88,7 @@ function getInterpolationGaps(text: string, node: AST.VStartTag, indent: string,
   return gaps.filter(gap => !newlinePattern.test(text.slice(...gap.range)))
 }
 
-function getTagIndent(text: string, node: AST.VStartTag): string {
+export function getTagIndent(text: string, node: AST.VStartTag): string {
   const lineStart = text.lastIndexOf('\n', node.range[0] - 1) + 1
   return text.slice(lineStart, node.range[0]).match(indentPattern)?.[0] ?? ''
 }

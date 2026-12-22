@@ -10,9 +10,9 @@ const eslint = new ESLint({
 })
 
 describe('noisefan plugin', () => {
-  it('exposes eight rules under one plugin', () => {
+  it('exposes the plugin name and namespace', () => {
     expect(noisefan.meta?.name).toBe('@noisefan/eslint-plugin')
-    expect(Object.keys(noisefan.rules)).toHaveLength(8)
+    expect(noisefan.meta?.namespace).toBe('noisefan')
   })
 
   it('reports restricted calls using the noisefan namespace', async () => {

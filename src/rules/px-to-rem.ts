@@ -5,7 +5,7 @@ const identifierCharacterPattern = /[\p{L}\p{N}_.-]/u
 const urlPattern = /url\(/iy
 const IgnoreSize = 10
 
-function skipString(text: string, start: number): number {
+export function skipString(text: string, start: number): number {
   const quote = text[start]
   let index = start + 1
 
@@ -21,7 +21,7 @@ function skipString(text: string, start: number): number {
   return index
 }
 
-function skipUrl(text: string, start: number): number {
+export function skipUrl(text: string, start: number): number {
   let depth = 1
   let index = start + 4
 
@@ -45,7 +45,7 @@ function skipUrl(text: string, start: number): number {
   return index
 }
 
-function findPxDimensions(text: string): Array<{ start: number, end: number, replacement: string }> {
+export function findPxDimensions(text: string): Array<{ start: number, end: number, replacement: string }> {
   const dimensions = []
   let index = 0
 

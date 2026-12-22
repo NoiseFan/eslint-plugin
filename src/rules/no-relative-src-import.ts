@@ -5,7 +5,7 @@ import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node
 
 const importExistsCache = new Map<string, boolean>()
 
-function findSrcRoot(filename: string): string {
+export function findSrcRoot(filename: string): string {
   let directory = dirname(resolve(filename))
 
   while (directory !== dirname(directory)) {
@@ -23,7 +23,7 @@ function findSrcRoot(filename: string): string {
 /**
  * Resolve extensionless imports against supported file extensions and directory index files
  */
-function getImportCandidates(target: string): Array<string> {
+export function getImportCandidates(target: string): Array<string> {
   const extension = ['.ts', '.tsx', '.js', '.jsx', '.vue', '.json']
   if (extname(target))
     return [target]
@@ -34,7 +34,7 @@ function getImportCandidates(target: string): Array<string> {
   return [target, ...fileCandidates, ...directoryCandidates]
 }
 
-function importExists(target: string): boolean {
+export function importExists(target: string): boolean {
   const cached = importExistsCache.get(target)
   if (cached !== undefined)
     return cached
@@ -45,7 +45,7 @@ function importExists(target: string): boolean {
   return exists
 }
 
-function resolveSrcImport(source: string, filename: string, srcRoot: string): string {
+export function resolveSrcImport(source: string, filename: string, srcRoot: string): string {
   const target = resolve(dirname(resolve(filename)), source)
   const relativeTarget = relative(srcRoot, target)
   const targetSegments = relativeTarget.split(sep)
@@ -56,7 +56,7 @@ function resolveSrcImport(source: string, filename: string, srcRoot: string): st
   return relativeTarget.split(sep).join('/')
 }
 
-function resolveAlias(source: string, filename: string): string {
+export function resolveAlias(source: string, filename: string): string {
   const srcRoot = findSrcRoot(filename)
 
   if (srcRoot === '')
