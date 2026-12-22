@@ -1,3 +1,9 @@
+/**
+ * @file Worker utilities.
+ * @license MIT.
+ */
+function setup() {}
+
 /** 是否已完成？ */
 function isReady() {
   // Wait for the next response.

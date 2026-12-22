@@ -41,7 +41,7 @@ export default antfu({
 
 | 规则 | 行为 |
 | --- | --- |
-| `no-function-comment-period` | 移除函数 JSDoc 说明及各标签描述末尾的 `。` 和 `.` |
+| `no-function-comment-period` | 移除函数 JSDoc 说明及标签描述末尾的 `。` 和 `.`，跳过 `@example` 示例及文件、许可和版权声明注释 |
 | `no-ts-import-extension` | 移除 TS 静态导入路径末尾的 `.ts`，跳过 `*.config.ts` |
 | `no-relative-src-import` | 将 TS、Vue 中指向 `src` 内现有文件的 `../` 静态导入改为 `@/` 路径 |
 | `object-expression-newline` | 对超过 3 个属性且超过 140 个字符的对象，在首个属性前换行 |
