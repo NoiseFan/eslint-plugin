@@ -6,13 +6,13 @@
   "description": "Personal ESLint rules by noisefan for JavaScript, TypeScript, Vue, HTML, and stylesheets.",
   "author": "noisefan <https://github.com/noisefan>",
   "license": "MIT",
-  "homepage": "https://github.com/noisefan/eslint-plugin#readme",
+  "homepage": "https://github.com/NoiseFan/eslint-plugin#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/noisefan/eslint-plugin.git"
+    "url": "git+https://github.com/NoiseFan/eslint-plugin.git"
   },
   "bugs": {
-    "url": "https://github.com/noisefan/eslint-plugin/issues"
+    "url": "https://github.com/NoiseFan/eslint-plugin/issues"
   },
   "keywords": [
     "eslint",
