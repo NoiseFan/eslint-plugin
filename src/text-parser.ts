@@ -2,7 +2,7 @@ import type { Linter } from 'eslint'
 import { version } from '../package.json'
 
 // The px-to-rem rule only needs raw text. This parser does not validate CSS syntax.
-export const textParser: Linter.Parser = {
+export const textParser = {
   meta: { name: 'noisefan/text-parser', version },
   parse(text) {
     const lines = text.split(/\r\n|[\r\n\u2028\u2029]/u)
@@ -19,4 +19,4 @@ export const textParser: Linter.Parser = {
       },
     }
   },
-}
+} satisfies Linter.Parser
