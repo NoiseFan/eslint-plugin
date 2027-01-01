@@ -21,6 +21,36 @@ describe('noisefan plugin', () => {
     expect(result.output).toBeUndefined()
   })
 
+  it('reports Vue component tests only inside the configured Vitest files', async () => {
+    const source = `import { mount } from '@vue/test-utils'\nmount(Component)`
+    const custom = new ESLint({
+      fix: true,
+      overrideConfigFile: true,
+      overrideConfig: [
+        ...noisefan.configs.all,
+        {
+          files: ['tests/unit/**/*.test.js'],
+          rules: { 'noisefan/no-vitest-component-test': 'error' },
+        },
+      ],
+    })
+    const [unit] = await custom.lintText(source, { filePath: 'tests/unit/component.test.js' })
+    expect(unit.messages).toMatchObject([{
+      ruleId: 'noisefan/no-vitest-component-test',
+      messageId: 'useE2e',
+      severity: 2,
+      line: 2,
+      column: 1,
+    }])
+    expect(unit.output).toBeUndefined()
+
+    const [e2e] = await custom.lintText(source, { filePath: 'tests/e2e/component.test.js' })
+    expect(e2e.messages).toEqual([])
+
+    const [preset] = await eslint.lintText(source, { filePath: 'tests/unit/component.test.js' })
+    expect(preset.messages).toEqual([])
+  })
+
   it('reports restricted calls using the noisefan namespace', async () => {
     const [result] = await eslint.lintText('ref(0); readonly({})', { filePath: 'example.js' })
     expect(result?.messages.map(message => message.ruleId)).toEqual([

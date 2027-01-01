@@ -52,5 +52,51 @@
       "ruleId": "noisefan/no-ref",
       "message": "Usage of readonly() is restricted. Use shallowReadonly() or deepReadonly() instead."
     }
+  ],
+  "no-vitest-component-test/invalid.ts": [
+    {
+      "ruleId": "noisefan/no-vitest-component-test",
+      "message": "Use an end-to-end (E2E) test instead of mounting or rendering a Vue component in Vitest."
+    },
+    {
+      "ruleId": "noisefan/no-vitest-component-test",
+      "message": "Use an end-to-end (E2E) test instead of mounting or rendering a Vue component in Vitest."
+    },
+    {
+      "ruleId": "noisefan/no-vitest-component-test",
+      "message": "Use an end-to-end (E2E) test instead of mounting or rendering a Vue component in Vitest."
+    },
+    {
+      "ruleId": "noisefan/no-vitest-component-test",
+      "message": "Use an end-to-end (E2E) test instead of mounting or rendering a Vue component in Vitest."
+    },
+    {
+      "ruleId": "noisefan/no-vitest-component-test",
+      "message": "Use an end-to-end (E2E) test instead of mounting or rendering a Vue component in Vitest."
+    },
+    {
+      "ruleId": "noisefan/no-vitest-component-test",
+      "message": "Use an end-to-end (E2E) test instead of mounting or rendering a Vue component in Vitest."
+    },
+    {
+      "ruleId": "noisefan/no-vitest-component-test",
+      "message": "Use an end-to-end (E2E) test instead of mounting or rendering a Vue component in Vitest."
+    },
+    {
+      "ruleId": "noisefan/no-vitest-component-test",
+      "message": "Use an end-to-end (E2E) test instead of mounting or rendering a Vue component in Vitest."
+    },
+    {
+      "ruleId": "noisefan/no-vitest-component-test",
+      "message": "Use an end-to-end (E2E) test instead of mounting or rendering a Vue component in Vitest."
+    },
+    {
+      "ruleId": "noisefan/no-vitest-component-test",
+      "message": "Use an end-to-end (E2E) test instead of mounting or rendering a Vue component in Vitest."
+    },
+    {
+      "ruleId": "noisefan/no-vitest-component-test",
+      "message": "Use an end-to-end (E2E) test instead of mounting or rendering a Vue component in Vitest."
+    }
   ]
 }

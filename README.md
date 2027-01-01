@@ -31,13 +31,13 @@ export default antfu({
 }, ...noisefan.configs.all)
 ```
 
-`configs.all` 启用全部个人规则，并为 Vue、HTML 和样式文件设置对应的解析器。TypeScript / TSX 的解析器由 antfu 配置提供；Vue 中的 TypeScript 也沿用 antfu 的解析器选项。
+`configs.all` 为 Vue、HTML 和样式文件设置对应的解析器，并启用下表中除 `no-vitest-component-test` 之外的规则。TypeScript / TSX 的解析器由 antfu 配置提供；Vue 中的 TypeScript 也沿用 antfu 的解析器选项。
 
 在配置末尾添加 `rules` 即可覆盖默认规则，例如 `rules: { 'noisefan/no-ref': 'off' }`。
 
 ## 规则
 
-规则统一使用 `noisefan/` 前缀，除 `no-ref` 和 `no-in-typeof` 外均支持自动修复。
+规则统一使用 `noisefan/` 前缀，除 `no-ref`、`no-in-typeof` 和 `no-vitest-component-test` 外均支持自动修复。
 
 | 规则 | 行为 |
 | --- | --- |
@@ -47,11 +47,30 @@ export default antfu({
 | `object-expression-newline` | 对超过 3 个属性且超过 140 个字符的对象，在首个属性前换行 |
 | `no-ref` | 限制直接调用 `ref()` 和 `readonly()`，提示使用浅层或深层替代函数 |
 | `no-in-typeof` | 禁止在 `&&` 的相邻条件中先用 `in` 检查属性，再用 `typeof` 对同一属性做 `===` 或 `!==` 比较。跳过函数调用和动态属性路径 |
+| `no-vitest-component-test` | 禁止在 Vitest 中直接调用 Vue 组件挂载或渲染 API，提示改用 E2E 测试。按测试文件范围显式启用 |
 | `html-tag-newline` | 在相邻的闭合标签和开始标签之间换行 |
 | `html-attribute-newline` | Vue、HTML 中属性超过 2 个时，将属性、结束括号及单独的插值内容分行 |
 | `px-to-rem` | Vue、CSS、SCSS 中以 16px 为基准转换绝对值大于等于 10px 的尺寸 |
 
 `no-relative-src-import` 要求项目已配置 `@/` 指向 `src/`；`no-ts-import-extension` 要求构建环境允许省略 `.ts` 扩展名。`html-attribute-newline` 可通过 `maxAttributes` 调整阈值。
+
+### 在 Vitest 中限制 Vue 组件测试
+
+把 `files` 改为项目的 Vitest 测试及测试辅助文件范围。
+
+```js
+import antfu from '@antfu/eslint-config'
+import noisefan from '@noisefan/eslint-plugin'
+
+export default antfu({ typescript: true }, ...noisefan.configs.all, {
+  files: ['tests/unit/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'],
+  rules: { 'noisefan/no-vitest-component-test': 'error' },
+})
+```
+
+规则按静态导入来源识别 `@vue/test-utils` 的 `mount` 和 `shallowMount`，以及 `@testing-library/vue`、`vitest-browser-vue` 和 `vitest-browser-vue/pure` 的 `render`。支持别名导入和命名空间调用，`mount(Component, { shallow: true })`、`mount!(Component)`、`(mount as Mount)(Component)` 和 `` utils[`mount`](Component) `` 都会报错。
+
+规则只检查直接调用，跳过动态属性名、带插值的模板字符串、动态导入、赋值给其他变量后的调用和跨模块转发。
 
 ## License
 

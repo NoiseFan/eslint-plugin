@@ -9,6 +9,7 @@ import { noInTypeof } from './rules/no-in-typeof'
 import { noRef } from './rules/no-ref'
 import { noRelativeSrcImport } from './rules/no-relative-src-import'
 import { noTsImportExtension } from './rules/no-ts-import-extension'
+import { noVitestComponentTest } from './rules/no-vitest-component-test'
 import { objectExpressionNewline } from './rules/object-expression-newline'
 import { pxToRem } from './rules/px-to-rem'
 import { textParser } from './text-parser'
@@ -18,6 +19,7 @@ const noisefan: NoisefanPlugin = {
   rules: {
     'no-function-comment-period': noFunctionCommentPeriod,
     'no-ts-import-extension': noTsImportExtension,
+    'no-vitest-component-test': noVitestComponentTest,
     'object-expression-newline': objectExpressionNewline,
     'px-to-rem': pxToRem,
     'no-ref': noRef,
