@@ -9,7 +9,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.ts', 'scripts/release.ts'],
       exclude: ['src/types.ts'],
-      reporter: ['text', 'html', 'clover'],
+      reporter: ['text', 'html', 'lcovonly'],
     },
   },
 })

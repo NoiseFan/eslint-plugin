@@ -38,7 +38,13 @@ describe('fixtures', () => {
         fix: true,
         overrideConfigFile: true,
         baseConfig: { files: ['**/*.ts'], languageOptions: { parser: tsParser } },
-        overrideConfig: noisefan.configs.all,
+        overrideConfig: [
+          ...noisefan.configs.all,
+          {
+            files: ['no-vitest-component-test/**/*.ts'],
+            rules: { 'noisefan/no-vitest-component-test': 'error' },
+          },
+        ],
       })
       const results = await eslint.lintFiles(['**/*.{js,ts,vue,html,css,scss}'])
       expect(results.map(result => relative(target, result.filePath)).sort()).toEqual(await listFiles(input))
