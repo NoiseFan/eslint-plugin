@@ -1,5 +1,7 @@
-import type { Rule as ESLintRule } from 'eslint'
-import type { Expression, Identifier, ImportNamespaceSpecifier, ImportSpecifier, MemberExpression, Node } from 'estree'
+import type { Rule as ESLintRule, Scope } from 'eslint'
+import type { CallExpression, Expression, Identifier, ImportDeclaration, ImportNamespaceSpecifier, ImportSpecifier, MemberExpression, Node } from 'estree'
+
+type SupportedSpecifier = ImportSpecifier | ImportNamespaceSpecifier
 
 const componentApis = new Map<string, readonly string[]>([
   ['@vue/test-utils', ['mount', 'shallowMount']],
@@ -16,6 +18,19 @@ const expressionWrappers = new Set([
   'TSSatisfiesExpression',
   'TSTypeAssertion',
 ])
+
+export function getComponentApis(node: ImportDeclaration): readonly string[] | undefined {
+  if ('importKind' in node && node.importKind === 'type')
+    return
+
+  if (typeof node.source.value === 'string')
+    return componentApis.get(node.source.value)
+}
+
+export function isSupportedSpecifier(specifier: ImportDeclaration['specifiers'][number]): specifier is SupportedSpecifier {
+  return specifier.type !== 'ImportDefaultSpecifier'
+    && !('importKind' in specifier && specifier.importKind === 'type')
+}
 
 export function isExpressionWrapper(node: Node): node is Node & { expression: Expression } {
   return expressionWrappers.has(node.type)
@@ -34,15 +49,19 @@ export function getStaticMemberName({ computed, property }: MemberExpression): s
   while (isExpressionWrapper(property))
     property = property.expression
 
-  if (property.type === 'Literal' && typeof property.value === 'string')
-    return property.value
-  if (property.type === 'TemplateLiteral' && property.expressions.length === 0)
-    return property.quasis[0].value.cooked ?? undefined
+  return getStaticString(property)
+}
+
+export function getStaticString(node: Node): string | undefined {
+  if (node.type === 'Literal' && typeof node.value === 'string')
+    return node.value
+  if (node.type === 'TemplateLiteral' && node.expressions.length === 0)
+    return node.quasis[0].value.cooked ?? undefined
 }
 
 export function getRestrictedCallee(
   identifier: Identifier & ESLintRule.NodeParentExtension,
-  specifier: ImportSpecifier | ImportNamespaceSpecifier,
+  specifier: SupportedSpecifier,
   apis: readonly string[],
 ): ESLintRule.Node | undefined {
   if (specifier.type === 'ImportSpecifier') {
@@ -63,6 +82,22 @@ export function getRestrictedCallee(
     return getOuterExpression(member)
 }
 
+export function* getRestrictedCalls(
+  binding: Scope.Variable | undefined,
+  specifier: SupportedSpecifier,
+  apis: readonly string[],
+): Generator<CallExpression> {
+  for (const { identifier } of binding?.references ?? []) {
+    if (identifier.type !== 'Identifier')
+      continue
+
+    const callee = getRestrictedCallee(identifier as Identifier & ESLintRule.NodeParentExtension, specifier, apis)
+    const call = callee?.parent
+    if (call?.type === 'CallExpression' && call.callee === callee)
+      yield call
+  }
+}
+
 export const noVitestComponentTest: ESLintRule.RuleModule = {
   meta: {
     type: 'problem',
@@ -77,24 +112,17 @@ export const noVitestComponentTest: ESLintRule.RuleModule = {
   create(context) {
     return {
       ImportDeclaration(node) {
-        const apis = typeof node.source.value === 'string' ? componentApis.get(node.source.value) : undefined
-        if (!apis || ('importKind' in node && node.importKind === 'type'))
+        const apis = getComponentApis(node)
+        if (!apis)
           return
 
         for (const specifier of node.specifiers) {
-          if (specifier.type === 'ImportDefaultSpecifier' || ('importKind' in specifier && specifier.importKind === 'type'))
+          if (!isSupportedSpecifier(specifier))
             continue
 
           const [binding] = context.sourceCode.getDeclaredVariables(specifier)
-          for (const { identifier } of binding?.references ?? []) {
-            if (identifier.type !== 'Identifier')
-              continue
-
-            const callee = getRestrictedCallee(identifier as Identifier & ESLintRule.NodeParentExtension, specifier, apis)
-            const call = callee?.parent
-            if (call?.type === 'CallExpression' && call.callee === callee)
-              context.report({ node: call, messageId: 'useE2e' })
-          }
+          for (const call of getRestrictedCalls(binding, specifier, apis))
+            context.report({ node: call, messageId: 'useE2e' })
         }
       },
     }

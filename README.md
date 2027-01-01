@@ -56,14 +56,15 @@ export default antfu({
 
 ### 在 Vitest 中限制 Vue 组件测试
 
-把 `files` 改为项目的 Vitest 测试及测试辅助文件范围。
+以下配置按文件名匹配 `*.spec.*` 和 `*.test.*` 测试文件，包括与源码放在一起的测试，并跳过所有 `e2e` 目录。如果项目的 E2E 测试放在其他目录，请相应调整 `ignores`。
 
 ```js
 import antfu from '@antfu/eslint-config'
 import noisefan from '@noisefan/eslint-plugin'
 
 export default antfu({ typescript: true }, ...noisefan.configs.all, {
-  files: ['tests/unit/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'],
+  files: ['**/*.{spec,test}.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'],
+  ignores: ['**/e2e/**'],
   rules: { 'noisefan/no-vitest-component-test': 'error' },
 })
 ```
